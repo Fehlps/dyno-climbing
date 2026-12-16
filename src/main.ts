@@ -941,7 +941,7 @@ function openProductView(product: Product, pushHistory = true) {
   bindOnce($('#sticky-buy-btn'), handleBuyNow);
 }
 
-function closeProductView(updateUrl = false) {
+function closeProductView(updateUrl = false, restoreScroll = true) {
   if (activeViewer) {
     activeViewer.dispose();
     activeViewer = null;
@@ -952,7 +952,9 @@ function closeProductView(updateUrl = false) {
   if (updateUrl && window.location.search.includes('produto=')) {
     window.history.replaceState({}, '', window.location.pathname);
   }
-  window.scrollTo({ top: lastHomeScrollY, behavior: 'instant' as ScrollBehavior });
+  if (restoreScroll) {
+    window.scrollTo({ top: lastHomeScrollY, behavior: 'instant' as ScrollBehavior });
+  }
   updateNavbarTheme();
 }
 
@@ -1360,8 +1362,22 @@ document.addEventListener('DOMContentLoaded', () => {
     if (prod) openProductView(prod, false);
   }
 
-  $('#nav-logo')?.addEventListener('click', () => {
-    if (currentProduct) closeProductView(true);
+  $('#nav-logo')?.addEventListener('click', (e) => {
+    e.preventDefault();
+    closeModal();
+    const wasOnProduct = Boolean(currentProduct);
+    if (wasOnProduct) {
+      closeProductView(true, false);
+    }
+    if (window.location.hash || window.location.search) {
+      window.history.replaceState({}, '', window.location.pathname);
+    }
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({
+      top: 0,
+      behavior: (wasOnProduct || reducedMotion ? 'instant' : 'smooth') as ScrollBehavior,
+    });
+    updateNavbarTheme();
   });
   $('#btn-open-cart')?.addEventListener('click', () => openCartOverlay(false));
   $('#btn-open-mobile-menu')?.addEventListener('click', openMobileMenuSheet);
