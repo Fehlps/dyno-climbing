@@ -1,0 +1,51 @@
+@import '../../css/tokens.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    background-color: var(--bg-base);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+/* Glassmorphism DYNO: gradiente MUITO suave + ruído sutil */
+.dyno-glass-surface {
+  position: relative;
+  background: var(--glass-bg);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  overflow: hidden;
+}
+
+.dyno-glass-surface::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: var(--glass-noise);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.dyno-glass-surface > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Textura sutil de agarras de escalada indoor (baixa opacidade — WCAG AA safe) */
+.dyno-pattern-holds {
+  background-image: url("data:image/svg+xml,%3Csvg width='240' height='240' viewBox='0 0 240 240' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cg opacity='0.06' stroke='%23F5F5F7' stroke-width='1.2'%3E%3Cpath d='M32 42 C56 22, 98 30, 106 64 C114 96, 78 116, 46 104 C18 92, 14 58, 32 42 Z' fill='%232E2E32'/%3E%3Ccircle cx='64' cy='68' r='3' fill='%23FCC44B'/%3E%3Cpath d='M148 128 C178 112, 218 124, 216 158 C214 190, 174 202, 146 184 C124 170, 126 142, 148 128 Z' fill='%232E2E32'/%3E%3Ccircle cx='178' cy='160' r='3' fill='%23F5F5F7'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 240px 240px;
+}
+
+.dyno-pattern-volumes {
+  background-image: url("data:image/svg+xml,%3Csvg width='260' height='260' viewBox='0 0 260 260' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cg opacity='0.065' stroke='%23F5F5F7' stroke-width='1'%3E%3Cpolygon points='24,28 118,46 84,126 18,92' fill='%232E2E32'/%3E%3Cline x1='24' y1='28' x2='84' y2='126'/%3E%3Cpolygon points='146,120 242,108 228,214 132,196' fill='%232E2E32'/%3E%3Cline x1='146' y1='120' x2='228' y2='214'/%3E%3Ccircle cx='64' cy='76' r='2.5' fill='%23FCC44B'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 260px 260px;
+}

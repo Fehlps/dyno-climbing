@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DYNO. | Dê um DYNO para o próximo nível</title>
+    <meta
+      name="description"
+      content="Sapatilhas de escalada, hangboards e fingerboards projetados com precisão industrial para indoor e outdoor."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="bg-white text-[#18181B] font-sans antialiased selection:bg-[#FCC44B] selection:text-[#18181B]">
+    <div id="a11y-announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+    <!-- PRELOADER ASSINATURA DYNO. (Texto vazado -> Zoom-through entrando no site) -->
+    <div id="dyno-preloader" role="status" aria-label="Carregando DYNO.">
+      <svg viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs>
+          <mask id="dyno-cutout-mask">
+            <rect width="1920" height="1080" fill="white" />
+            <text
+              id="preloader-cutout-text"
+              x="960"
+              y="565"
+              text-anchor="middle"
+              font-family="Inter, sans-serif"
+              font-weight="800"
+              font-size="220"
+              letter-spacing="-6.6"
+              fill="white"
+            >
+              DYNO.
+            </text>
+          </mask>
+        </defs>
+        <rect width="1920" height="1080" fill="#0D0D0F" mask="url(#dyno-cutout-mask)" />
+        <text
+          id="preloader-solid-text"
+          x="960"
+          y="565"
+          text-anchor="middle"
+          font-family="Inter, sans-serif"
+          font-weight="800"
+          font-size="220"
+          letter-spacing="-6.6"
+          fill="#FFFFFF"
+          style="transition: opacity 0.35s ease"
+        >
+          DYNO<tspan fill="#FCC44B">.</tspan>
+        </text>
+      </svg>
+    </div>
+
+    <!-- NAVBAR FULL-BLEED FLUSH TOP & SIDES (TRANSPARENTE NO HERO -> GLASSMORPHISM ADAPTATIVO AO ROLAR) -->
+    <header id="main-navbar" class="fixed top-0 inset-x-0 z-40 transition-opacity duration-300">
+      <div
+        id="navbar-inner"
+        class="nav-transparent w-full transition-all duration-300"
+      >
+        <div class="mx-auto max-w-[1440px] px-4 tablet:px-8 desktop:px-16 h-16 tablet:h-[72px] flex items-center justify-between">
+        <a
+          href="#hero"
+          id="nav-logo"
+          class="inline-flex items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FCC44B] rounded"
+          aria-label="DYNO. Página inicial"
+        >
+          <img
+            src="/images/dyno-logo-dn-bw-dark.svg"
+            alt="DYNO."
+            class="nav-logo-dark h-10 tablet:h-11 w-auto select-none"
+          />
+          <img
+            src="/images/dyno-logo-dn-bw-light.svg"
+            alt="DYNO."
+            class="nav-logo-light h-10 tablet:h-11 w-auto select-none"
+          />
+        </a>
+
+        <nav aria-label="Navegação principal" class="hidden lg:flex items-center gap-8 text-[15px] font-medium">
+          <a href="#colecoes" class="opacity-80 hover:opacity-100 transition-opacity">Coleções</a>
+          <a href="#mais-vendidos" data-filter-jump="sapatilhas" class="opacity-80 hover:opacity-100 transition-opacity">Sapatilhas</a>
+          <a href="#mais-vendidos" data-filter-jump="hangboards" class="opacity-80 hover:opacity-100 transition-opacity">Hangboards</a>
+          <a href="#mais-vendidos" data-filter-jump="fingerboards" class="opacity-80 hover:opacity-100 transition-opacity">Fingerboards</a>
+          <a href="#sobre" class="opacity-80 hover:opacity-100 transition-opacity">Propósito</a>
+        </nav>
+
+        <div class="flex items-center gap-2 tablet:gap-3">
+          <button
+            type="button"
+            id="btn-open-cart"
+            aria-label="Abrir carrinho"
+            class="relative inline-flex items-center justify-center h-11 px-3.5 rounded-lg bg-current/10 hover:bg-current/15 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FCC44B]"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
+              <path d="M3 6h18" />
+              <path d="M16 10a4 4 0 0 1-8 0" />
+            </svg>
+            <span
+              id="cart-badge-count"
+              class="ml-1.5 min-w-[20px] h-5 px-1.5 rounded-full bg-[#FCC44B] text-[#18181B] text-xs font-bold tabular-nums inline-flex items-center justify-center transition-transform"
+            >
+              0
+            </span>
+          </button>
+
+          <button
+            type="button"
+            id="btn-open-mobile-menu"
+            aria-label="Abrir menu de navegação"
+            class="lg:hidden inline-flex items-center justify-center w-11 h-11 rounded-lg bg-current/10 hover:bg-current/15 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FCC44B]"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="4" x2="20" y1="12" y2="12" />
+              <line x1="4" x2="20" y1="6" y2="6" />
+              <line x1="4" x2="20" y1="18" y2="18" />
+            </svg>
+          </button>
+        </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN HOME VIEW -->
+    <main id="home-view">
+      <!-- DOBRA 1: HERO EDITORIAL FULL-BLEED (STICKY CURTAIN PARALLAX -> DOBRA 2 SOBE POR CIMA) -->
+      <section id="hero" data-nav-theme="dark" class="sticky top-0 z-0 h-[100svh] min-h-[640px] w-full bg-[#0B0B0D] text-white flex flex-col justify-between overflow-hidden">
+        <!-- Full-bleed Native 4K Climbing Background Video -->
+        <video
+          id="hero-video"
+          autoplay
+          muted
+          loop
+          playsinline
+          preload="auto"
+          poster="/images/col-apex-outdoor.jpg"
+          class="absolute inset-0 w-full h-full object-cover pointer-events-none"
+          aria-hidden="true"
+        >
+          <source src="/videos/hero-4k.mp4" type="video/mp4" />
+        </video>
+
+        <!-- Subtle 20% Black Filter Overlay over Hero Video -->
+        <div
+          class="pointer-events-none absolute inset-0 bg-black/20"
+          aria-hidden="true"
+        ></div>
+
+        <!-- TOP-RIGHT EDITORIAL PURPOSE + CTAs (ALIGNED TO THE 1440px VERTICAL GRID) -->
+        <div class="relative z-10 w-full pt-28 tablet:pt-32 desktop:pt-36">
+          <div class="mx-auto max-w-[1440px] px-4 tablet:px-8 desktop:px-16 flex justify-end">
+            <div class="w-full lg:w-[440px] text-left flex flex-col items-start gap-5">
+              <p class="text-[14px] tablet:text-[15px] desktop:text-[16px] font-light leading-[1.65] tracking-[0.005em] text-white/90">
+                A escalada moderna não separa quem treina no ginásio de quem busca a rocha. Cada segundo nos dedos antes da sessão define a precisão no instante em que o pé encontra um micro-reglete lá em cima. Engenharia limpa e ajuste real para dar um DYNO rumo ao seu próximo nível.
+              </p>
+              <div class="flex flex-wrap items-center gap-3">
+                <a
+                  href="#colecoes"
+                  class="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-lg bg-[#FCC44B] hover:bg-[#FFD270] active:bg-[#E5AC32] text-[#18181B] font-semibold text-[14px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#FCC44B]"
+                >
+                  <span>Explorar coleções</span>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                </a>
+                <a
+                  href="#mais-vendidos"
+                  class="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-lg bg-[#18181B]/75 hover:bg-[#242424] backdrop-blur-md border border-white/20 text-white font-medium text-[14px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#FCC44B]"
+                >
+                  <span>Ver mais vendidos</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- BOTTOM-LEFT MONUMENTAL DYNO. WORDMARK (OUT OF GRID, OCCUPYING LOWER-LEFT QUADRANT, INTENTIONALLY CROPPED AT EDGES) -->
+        <div class="relative z-10 w-full flex items-end justify-start pointer-events-none pt-8 overflow-visible">
+          <h1
+            class="dyno-wordmark select-none text-white leading-[0.74] tracking-[-0.045em] -ml-[0.055em] -mb-[0.11em] whitespace-nowrap"
+            style="font-size: clamp(112px, 24.5vw, 480px);"
+          >
+            DYNO<span class="text-[#FCC44B]">.</span>
+          </h1>
+        </div>
+
+        <!-- WCAG 2.2.2 Pause Video Control -->
+        <button
+          type="button"
+          id="hero-video-toggle"
+          aria-label="Pausar vídeo de fundo"
+          class="absolute bottom-24 tablet:bottom-6 right-4 tablet:right-8 desktop:right-16 z-20 inline-flex items-center gap-2 h-10 px-4 rounded-full bg-[#18181B]/75 hover:bg-[#18181B]/95 backdrop-blur-md border border-white/15 text-xs font-semibold text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FCC44B]"
+        >
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/></svg>
+          <span>Pausar vídeo</span>
+        </button>
+      </section>
+
+      <!-- DOBRA 2: NOVAS COLEÇÕES (100% FULL-BLEED 100svh · STICKY CURTAIN PARALLAX ENTRE QUEBRAS) -->
+      <section
+        id="colecoes"
+        data-nav-theme="dark"
+        class="sticky top-0 z-10 w-full h-[100svh] min-h-[640px] bg-[#0D0D0F] text-white overflow-hidden shadow-[0_-28px_70px_rgba(0,0,0,0.55)]"
+        role="region"
+        aria-roledescription="carousel"
+        aria-label="Novas coleções DYNO."
+      >
+        <!-- Full-bleed Slides Stage (100% viewport width edge-to-edge) -->
+        <div id="collections-carousel" class="relative w-full h-full overflow-hidden">
+          <div id="carousel-slides-container" class="relative w-full h-full" style="perspective: 1200px;"></div>
+
+          <!-- Cinematic Cursor Spotlight + Subtle Editorial Chromatic Edge Halo -->
+          <div id="carousel-spotlight" class="pg-spotlight pointer-events-none absolute inset-0 z-20"></div>
+          <div class="pg-chroma-ring pointer-events-none absolute inset-0 z-20 opacity-50"></div>
+
+          <!-- Top overlay label (aligned to 1440px content grid, below fixed navbar) -->
+          <div class="pointer-events-none absolute top-0 inset-x-0 z-30 pt-24 tablet:pt-28">
+            <div class="max-w-[1440px] mx-auto px-4 tablet:px-8 desktop:px-16 flex items-center justify-between gap-4">
+              <span class="text-xs font-semibold tracking-[0.14em] uppercase text-white/75">Novas coleções</span>
+            </div>
+          </div>
+
+          <!-- Left & Right Arrows OVER the full-bleed edges -->
+          <button
+            type="button"
+            id="carousel-prev"
+            aria-label="Coleção anterior"
+            class="absolute left-4 tablet:left-8 top-1/2 -translate-y-1/2 z-30 w-12 h-12 rounded-full bg-[#18181B]/75 hover:bg-[#18181B]/95 backdrop-blur-xl border border-white/15 text-white hover:scale-105 active:scale-95 transition-all inline-flex items-center justify-center shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FCC44B]"
+          >
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+          </button>
+
+          <button
+            type="button"
+            id="carousel-next"
+            aria-label="Próxima coleção"
+            class="absolute right-4 tablet:right-8 top-1/2 -translate-y-1/2 z-30 w-12 h-12 rounded-full bg-[#18181B]/75 hover:bg-[#18181B]/95 backdrop-blur-xl border border-white/15 text-white hover:scale-105 active:scale-95 transition-all inline-flex items-center justify-center shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FCC44B]"
+          >
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </button>
+
+          <!-- Bottom 3-Slide Progress Indicators -->
+          <div class="absolute bottom-6 inset-x-0 z-30">
+            <div id="carousel-indicators" class="max-w-[1440px] mx-auto px-4 tablet:px-8 desktop:px-16 grid grid-cols-3 gap-3"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- DOBRA 3: MAIS VENDIDOS (SOBE POR CIMA DA DOBRA 2 EM PARALLAX DE CORTINA) -->
+      <section id="mais-vendidos" data-nav-theme="light" class="relative z-20 bg-[#FAFAFA] text-[#18181B] py-16 tablet:py-24 desktop:py-28 reveal shadow-[0_-28px_70px_rgba(0,0,0,0.35)]">
+        <div class="max-w-[1440px] mx-auto px-4 tablet:px-8 desktop:px-16">
+          <div class="flex flex-col tablet:flex-row tablet:items-end justify-between gap-6 mb-8 text-left">
+            <h2 class="text-[28px] tablet:text-[36px] desktop:text-[40px] font-bold tracking-[-0.02em] leading-tight text-[#18181B]">
+              Mais vendidos
+            </h2>
+
+            <div class="flex items-center gap-3 w-full tablet:w-auto">
+              <span id="sort-label" class="text-sm font-medium text-[#52525B] whitespace-nowrap shrink-0">Ordenar:</span>
+              <div id="sort-dropdown" class="relative flex-1 tablet:flex-initial tablet:w-[224px]">
+                <button
+                  type="button"
+                  id="sort-trigger"
+                  aria-haspopup="listbox"
+                  aria-expanded="false"
+                  aria-labelledby="sort-label sort-trigger-label"
+                  class="w-full h-11 px-4 rounded-lg bg-white border border-[#D4D4D8] hover:border-[#A1A1AA] text-sm font-medium text-[#18181B] flex items-center justify-between gap-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FCC44B]"
+                >
+                  <span id="sort-trigger-label" class="truncate">Mais vendidos</span>
+                  <svg
+                    id="sort-chevron"
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    class="shrink-0 text-[#52525B] transition-transform duration-200"
+                    aria-hidden="true"
+                  >
+                    <path d="m6 9 6 6 6-6" />
+                  </svg>
+                </button>
+                <ul
+                  id="sort-menu"
+                  role="listbox"
+                  aria-labelledby="sort-label"
+                  class="hidden absolute right-0 top-[calc(100%+6px)] z-30 w-full min-w-[200px] py-1.5 rounded-xl bg-white border border-[#E4E4E7] shadow-[0_12px_32px_rgba(0,0,0,0.12)]"
+                >
+                  <li><button type="button" role="option" data-sort-val="rank" aria-selected="true" class="sort-option w-full px-4 py-2.5 text-left text-sm font-semibold text-[#18181B] bg-[#FAFAFA] hover:bg-[#F4F4F5] flex items-center justify-between"><span>Mais vendidos</span><span class="sort-check text-[#CA8A04]">✓</span></button></li>
+                  <li><button type="button" role="option" data-sort-val="price-asc" aria-selected="false" class="sort-option w-full px-4 py-2.5 text-left text-sm font-medium text-[#52525B] hover:bg-[#F4F4F5] flex items-center justify-between"><span>Menor preço</span><span class="sort-check hidden text-[#CA8A04]">✓</span></button></li>
+                  <li><button type="button" role="option" data-sort-val="price-desc" aria-selected="false" class="sort-option w-full px-4 py-2.5 text-left text-sm font-medium text-[#52525B] hover:bg-[#F4F4F5] flex items-center justify-between"><span>Maior preço</span><span class="sort-check hidden text-[#CA8A04]">✓</span></button></li>
+                  <li><button type="button" role="option" data-sort-val="rating" aria-selected="false" class="sort-option w-full px-4 py-2.5 text-left text-sm font-medium text-[#52525B] hover:bg-[#F4F4F5] flex items-center justify-between"><span>Melhor avaliados</span><span class="sort-check hidden text-[#CA8A04]">✓</span></button></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div id="category-filters" class="flex flex-nowrap overflow-x-auto no-scrollbar items-center gap-2.5 -mx-4 px-4 tablet:mx-0 tablet:px-0 pb-1 mb-10" role="group" aria-label="Filtrar por categoria">
+            <button type="button" data-cat="todos" aria-pressed="true" class="filter-chip whitespace-nowrap shrink-0 h-11 px-5 rounded-full text-sm font-semibold bg-[#242424] text-white transition-colors">
+              Todos (3)
+            </button>
+            <button type="button" data-cat="sapatilhas" aria-pressed="false" class="filter-chip whitespace-nowrap shrink-0 h-11 px-5 rounded-full text-sm font-semibold bg-white border border-[#E4E4E7] text-[#18181B] hover:bg-[#F4F4F5] transition-colors">
+              Sapatilhas (1)
+            </button>
+            <button type="button" data-cat="hangboards" aria-pressed="false" class="filter-chip whitespace-nowrap shrink-0 h-11 px-5 rounded-full text-sm font-semibold bg-white border border-[#E4E4E7] text-[#18181B] hover:bg-[#F4F4F5] transition-colors">
+              Hangboards (1)
+            </button>
+            <button type="button" data-cat="fingerboards" aria-pressed="false" class="filter-chip whitespace-nowrap shrink-0 h-11 px-5 rounded-full text-sm font-semibold bg-white border border-[#E4E4E7] text-[#18181B] hover:bg-[#F4F4F5] transition-colors">
+              Fingerboards (1)
+            </button>
+          </div>
+
+          <div id="products-grid" class="grid grid-cols-1 tablet:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+        </div>
+      </section>
+
+      <!-- DOBRA 4: PROPÓSITO (GALERIA WEBGL THREE.JS CURVED HORIZONTAL RIBBON · GLASS-RIM REFRACTION · 7x5 BLOCK REVEAL) -->
+      <section
+        id="sobre"
+        data-nav-theme="dark"
+        class="relative z-30 bg-[#0B0B0D] text-white h-[520vh] min-h-[3400px] shadow-[0_-28px_70px_rgba(0,0,0,0.45)]"
+        aria-label="Propósito DYNO."
+      >
+        <div class="sticky top-0 h-[100svh] w-full overflow-hidden">
+          <div
+            id="purpose-gallery-stage"
+            class="relative w-full h-full overflow-hidden bg-[#0B0B0D] flex flex-col tablet:block pt-16 tablet:pt-0"
+          >
+            <!-- Real Three.js WebGL Horizontal Curved Gallery Canvas (Framed landscape/square on Mobile < 768px so images never crop out of frame; 100% full-bleed on Tablet/Desktop) -->
+            <div id="purpose-webgl-host" class="relative w-full h-[42svh] min-h-[240px] shrink-0 tablet:shrink tablet:absolute tablet:inset-0 tablet:h-full z-0"></div>
+
+            <!-- Subtle Editorial Scrim for WCAG AAA Text Legibility over Full-Bleed Photos (Tablet/Desktop) -->
+            <div
+              class="hidden tablet:block pointer-events-none absolute inset-0 z-10"
+              style="background:
+                linear-gradient(90deg, rgba(11,11,13,0.78) 0%, rgba(11,11,13,0.34) 44%, rgba(11,11,13,0.08) 100%),
+                linear-gradient(180deg, rgba(11,11,13,0.52) 0%, rgba(11,11,13,0.04) 28%, rgba(11,11,13,0.82) 100%);"
+              aria-hidden="true"
+            ></div>
+
+            <!-- Foreground Texts & Controls (Clean stacked editorial panel below photo on Mobile; overlaid full-bleed on Tablet/Desktop) -->
+            <div class="relative z-20 flex-1 tablet:h-full w-full max-w-[1440px] mx-auto px-4 tablet:px-10 desktop:px-16 py-5 tablet:pt-28 tablet:pb-12 flex flex-col justify-between bg-[#0B0B0D] tablet:bg-transparent">
+              <!-- Top Row: Top-left Eyebrow + Top-right Counter -->
+              <div class="flex items-center justify-between gap-4">
+                <span
+                  id="purpose-eyebrow"
+                  class="text-[12px] tablet:text-[13px] font-medium uppercase tracking-[0.16em] text-white/75 font-mono"
+                >
+                  01 · PROPÓSITO DYNO.
+                </span>
+                <span
+                  id="purpose-counter"
+                  class="text-xs font-mono tracking-[0.16em] text-white/70 tabular-nums whitespace-nowrap shrink-0"
+                >
+                  01 / 06
+                </span>
+              </div>
+
+              <!-- Bottom Row: Full Horizontal Grid Width Title & Description (High Typographic Contrast) -->
+              <div class="w-full flex flex-col gap-5">
+                <div class="w-full text-left flex flex-col gap-2">
+                  <h2
+                    id="purpose-title"
+                    class="w-full text-[28px] tablet:text-[38px] desktop:text-[46px] font-extrabold tracking-[-0.03em] leading-[1.06] text-[#FCC44B]"
+                  >
+                    Do indoor ao outdoor.
+                  </h2>
+                  <p
+                    id="purpose-desc"
+                    class="w-full text-[12px] tablet:text-[13px] desktop:text-[14px] font-light leading-[1.6] text-white/80"
+                  >
+                    Equipamentos desenhados para acompanhar cada sessão, do aquecimento silencioso nos dedos ao movimento decisivo na rocha.
+                  </p>
+                </div>
+
+                <div class="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-white/15">
+                  <div class="flex items-center gap-4">
+                    <div class="w-[140px] tablet:w-[200px] h-[1px] bg-white/30 relative shrink-0" aria-hidden="true">
+                      <span
+                        id="purpose-progress-tick"
+                        class="absolute top-1/2 -translate-y-1/2 left-0 w-[3px] h-[10px] bg-[#FCC44B] rounded-full transition-[left] duration-300 ease-out"
+                      ></span>
+                    </div>
+                    <span class="text-[11px] font-mono uppercase tracking-[0.14em] text-white/55 whitespace-nowrap">
+                      Role para explorar
+                    </span>
+                  </div>
+                  <div id="purpose-chapter-dots" class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Navegar pelos capítulos do propósito"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- PRODUCT DETAIL VIEW (DESKTOP FLOATING BACK + UNIFIED STICKY FOOTER FOR MOBILE/TABLET/DESKTOP) -->
+    <section
+      id="product-view"
+      data-nav-theme="light"
+      class="hidden min-h-screen bg-white text-[#18181B] pt-28 pb-32 lg:pb-28"
+      aria-label="Detalhes do produto"
+    >
+      <!-- Desktop Floating "Voltar para a loja" Pill -->
+      <button
+        type="button"
+        id="btn-back-home-float"
+        class="hidden lg:inline-flex fixed top-[104px] left-6 desktop:left-12 z-30 items-center gap-2 h-11 px-4 rounded-full bg-white/95 hover:bg-[#18181B] text-[#18181B] hover:text-white backdrop-blur-md border border-[#E4E4E7] hover:border-[#18181B] shadow-[0_8px_24px_rgba(0,0,0,0.08)] text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FCC44B]"
+      >
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+        <span>Voltar para a loja</span>
+      </button>
+
+      <div id="product-view-content" class="max-w-[1440px] mx-auto px-4 tablet:px-8 desktop:px-16"></div>
+
+      <!-- Unified Sticky Footer (Mobile + Tablet + Desktop) -->
+      <div
+        id="pdp-sticky-footer"
+        class="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-[#E4E4E7] shadow-[0_-8px_28px_rgba(0,0,0,0.06)]"
+      >
+        <div class="max-w-[1440px] mx-auto px-4 tablet:px-8 desktop:px-16 py-3 flex items-center justify-between gap-3 tablet:gap-6">
+          <!-- Mobile & Tablet: Back button on left ("Voltar" + tight icon spacing) -->
+          <button
+            type="button"
+            id="btn-back-home-mobile"
+            aria-label="Voltar para a loja"
+            class="lg:hidden inline-flex items-center justify-center gap-1 h-11 px-2.5 tablet:px-3.5 rounded-lg bg-[#F4F4F5] hover:bg-[#E4E4E7] text-[#18181B] text-xs tablet:text-sm font-semibold shrink-0 whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FCC44B]"
+          >
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+            <span>Voltar</span>
+          </button>
+
+          <!-- Desktop: Breadcrumb + Product summary -->
+          <div class="hidden lg:flex flex-col text-left min-w-0">
+            <span class="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#71717A] truncate">
+              Loja DYNO. · <span id="sticky-footer-category">Equipamento</span>
+            </span>
+            <strong id="sticky-footer-name" class="text-sm font-bold text-[#18181B] truncate">
+              DYNO APEX PRO FIT
+            </strong>
+          </div>
+
+          <!-- Price + Primary Actions -->
+          <div class="flex items-center gap-2.5 tablet:gap-4 ml-auto">
+            <div class="flex flex-col text-left tablet:text-right shrink-0">
+              <span class="text-[11px] text-[#71717A] leading-tight">À vista ou 6x</span>
+              <strong id="sticky-buy-price" class="text-base tablet:text-xl font-bold text-[#18181B] tabular-nums leading-tight">R$ 749,00</strong>
+            </div>
+            <button
+              type="button"
+              id="sticky-add-btn"
+              class="hidden tablet:inline-flex items-center justify-center gap-2 h-11 px-4 rounded-lg bg-white hover:bg-[#F4F4F5] border border-[#D4D4D8] text-[#18181B] font-semibold text-sm transition-colors shrink-0"
+            >
+              <span>Adicionar ao carrinho</span>
+            </button>
+            <button
+              type="button"
+              id="sticky-buy-btn"
+              class="inline-flex items-center justify-center gap-2 h-11 px-4 tablet:px-6 rounded-lg bg-[#FCC44B] hover:bg-[#FFD270] text-[#18181B] font-semibold text-xs tablet:text-sm transition-colors shrink-0"
+            >
+              <span>Comprar agora</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RODAPÉ COMPLETO (4 COLUNAS · REDES SOCIAIS · INSTITUCIONAL · REGRAS & RESTRIÇÕES) -->
+    <footer data-nav-theme="dark" class="bg-[#18181B] text-[#D4D4D8] border-t border-white/10 pt-16 pb-10">
+      <div class="max-w-[1440px] mx-auto px-4 tablet:px-8 desktop:px-16">
+        <div class="grid grid-cols-1 tablet:grid-cols-2 lg:grid-cols-12 gap-10 pb-12 border-b border-white/10 text-left">
+          <!-- Brand + Socials -->
+          <div class="lg:col-span-4 flex flex-col gap-4">
+            <span class="dyno-wordmark text-3xl text-white">DYNO<span class="text-[#FCC44B]">.</span></span>
+            <p class="text-sm text-[#A1A1AA] leading-relaxed max-w-[320px]">
+              Sapatilhas, hangboards e fingerboards desenvolvidos para escalada indoor e outdoor com precisão, conforto e durabilidade.
+            </p>
+            <div class="flex items-center gap-3 pt-1" aria-label="Redes sociais da DYNO.">
+              <a href="#footer-social" aria-label="Instagram da DYNO." class="w-10 h-10 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 inline-flex items-center justify-center text-white transition-colors">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg>
+              </a>
+              <a href="#footer-social" aria-label="Facebook da DYNO." class="w-10 h-10 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 inline-flex items-center justify-center text-white transition-colors">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+              </a>
+              <a href="#footer-social" aria-label="YouTube da DYNO." class="w-10 h-10 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 inline-flex items-center justify-center text-white transition-colors">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17"/><path d="m10 15 5-3-5-3z"/></svg>
+              </a>
+            </div>
+          </div>
+
+          <!-- Loja -->
+          <div class="lg:col-span-2 flex flex-col gap-3">
+            <h3 class="text-xs font-semibold tracking-[0.08em] uppercase text-white">Equipamentos</h3>
+            <ul class="flex flex-col gap-2.5 text-sm text-[#A1A1AA]">
+              <li><a href="#mais-vendidos" data-filter-jump="sapatilhas" class="hover:text-white transition-colors">Sapatilhas</a></li>
+              <li><a href="#mais-vendidos" data-filter-jump="hangboards" class="hover:text-white transition-colors">Hangboards CNC</a></li>
+              <li><a href="#mais-vendidos" data-filter-jump="fingerboards" class="hover:text-white transition-colors">Fingerboards Portáteis</a></li>
+              <li><a href="#colecoes" class="hover:text-white transition-colors">Coleções 2026</a></li>
+            </ul>
+          </div>
+
+          <!-- Institucional -->
+          <div class="lg:col-span-3 flex flex-col gap-3">
+            <h3 class="text-xs font-semibold tracking-[0.08em] uppercase text-white">Institucional</h3>
+            <ul class="flex flex-col gap-2.5 text-sm text-[#A1A1AA]">
+              <li><a href="#sobre" class="hover:text-white transition-colors">Nosso propósito</a></li>
+              <li><a href="#mais-vendidos" class="hover:text-white transition-colors">Troca grátis de numeração indoor</a></li>
+              <li><a href="#mais-vendidos" class="hover:text-white transition-colors">Garantia estrutural de 12 meses</a></li>
+            </ul>
+          </div>
+
+          <!-- Regras, Restrições & Legal -->
+          <div class="lg:col-span-3 flex flex-col gap-3">
+            <h3 class="text-xs font-semibold tracking-[0.08em] uppercase text-white">Regras &amp; Segurança</h3>
+            <p class="text-xs text-[#A1A1AA] leading-relaxed">
+              A escalada envolve riscos inerentes. Hangboards e fingerboards devem ser fixados exclusivamente em superfícies estruturais adequadas e inspecionados antes de cada uso.
+            </p>
+            <div class="flex flex-wrap gap-x-4 gap-y-1 text-xs text-[#A1A1AA] pt-1">
+              <a href="#legal" class="hover:text-white">Termos de Uso</a>
+              <a href="#legal" class="hover:text-white">Privacidade (LGPD)</a>
+              <a href="#legal" class="hover:text-white">Política de Trocas</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-6 flex flex-col tablet:flex-row items-start tablet:items-center justify-between gap-4 text-xs text-[#71717A]">
+          <p>© 2026 DYNO. Equipamentos de Escalada Ltda. · CNPJ 00.000.000/0001-00 · São Paulo, Brasil.</p>
+          <p>Pagamentos via Pix e Cartão · Acessibilidade WCAG 2.1 AA+</p>
+        </div>
+      </div>
+    </footer>
+
+    <!-- OVERLAYS: CART, CHECKOUT, SIZE GUIDE & MOBILE MENU -->
+    <div id="modal-root" class="fixed inset-0 z-50 hidden" aria-hidden="true">
+      <div id="modal-backdrop" class="overlay-backdrop absolute inset-0 bg-black/60 backdrop-blur-[2px]"></div>
+      <div id="modal-slot" class="relative z-10 w-full h-full pointer-events-none flex"></div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,340 @@
+@import './main.css';
+
+html {
+  scroll-behavior: smooth;
+  background-color: #ffffff;
+  color: #18181b;
+  scrollbar-color: #52525b #18181b;
+}
+
+/* Trava magnética de scroll (Scroll Snap) entre as quebras no desktop para não pular seções no parallax */
+@media (min-width: 1024px) {
+  html {
+    scroll-snap-type: y proximity;
+  }
+
+  #hero,
+  #colecoes,
+  #mais-vendidos,
+  #sobre {
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Preloader DYNO. — máscara vazada com zoom-through */
+#dyno-preloader {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: all;
+  transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#dyno-preloader svg {
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 50%;
+  transition: transform 1.05s cubic-bezier(0.65, 0, 0.15, 1);
+}
+
+#dyno-preloader.zoom-through svg {
+  transform: scale(26);
+}
+
+#dyno-preloader.fade-out {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Adaptive Full-Bleed Flush-Top Navbar Themes:
+   - .nav-transparent at Hero top (invisible backdrop)
+   - .nav-dark / .nav-light full-width frosted glassmorphism on scroll */
+#navbar-inner.nav-transparent {
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-bottom: 1px solid transparent;
+  color: #ffffff;
+  box-shadow: none;
+}
+
+#navbar-inner.nav-dark {
+  background: linear-gradient(
+    90deg,
+    rgba(16, 16, 20, 0.50) 0%,
+    rgba(76, 82, 252, 0.08) 50%,
+    rgba(16, 16, 20, 0.46) 100%
+  );
+  backdrop-filter: blur(24px) saturate(185%);
+  -webkit-backdrop-filter: blur(24px) saturate(185%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  box-shadow:
+    inset 0 -1px 0 rgba(255, 255, 255, 0.08),
+    0 10px 30px rgba(0, 0, 0, 0.24);
+}
+
+#navbar-inner.nav-light {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.66) 0%,
+    rgba(76, 82, 252, 0.06) 50%,
+    rgba(250, 250, 252, 0.60) 100%
+  );
+  backdrop-filter: blur(24px) saturate(185%);
+  -webkit-backdrop-filter: blur(24px) saturate(185%);
+  border-bottom: 1px solid rgba(24, 24, 27, 0.09);
+  color: #18181b;
+  box-shadow:
+    inset 0 -1px 0 rgba(255, 255, 255, 0.7),
+    0 10px 26px rgba(0, 0, 0, 0.06);
+}
+
+/* Adaptive B&W 3D Header Logo swap for max contrast on dark vs light sections */
+#navbar-inner.nav-transparent .nav-logo-dark,
+#navbar-inner.nav-dark .nav-logo-dark {
+  display: block;
+}
+#navbar-inner.nav-transparent .nav-logo-light,
+#navbar-inner.nav-dark .nav-logo-light {
+  display: none;
+}
+#navbar-inner.nav-light .nav-logo-dark {
+  display: none;
+}
+#navbar-inner.nav-light .nav-logo-light {
+  display: block;
+}
+
+/* Hero Exploded Callouts */
+.hero-callout {
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hero-callout.is-active {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* 21st.dev-inspired Blur Text Reveal */
+.reveal {
+  opacity: 0;
+  filter: blur(6px);
+  transform: translateY(20px);
+  transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  filter: blur(0);
+  transform: translateY(0);
+}
+
+/* 21st.dev-inspired Spotlight Bento Card */
+.spotlight-card {
+  position: relative;
+  overflow: hidden;
+  --spot-x: 50%;
+  --spot-y: 50%;
+}
+
+.spotlight-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    260px circle at var(--spot-x) var(--spot-y),
+    rgba(252, 196, 75, 0.14),
+    transparent 70%
+  );
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  pointer-events: none;
+}
+
+.spotlight-card:hover::before {
+  opacity: 1;
+}
+
+/* Carousel progress bar */
+@keyframes dynoProgress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+.carousel-progress-active {
+  transform-origin: left center;
+  animation: dynoProgress 8s linear forwards;
+}
+
+.carousel-paused .carousel-progress-active {
+  animation-play-state: paused;
+}
+
+/* Subtle Editorial Chromatic Edge Aberration on Full-Bleed Collection Slides (No Zoom) */
+.carousel-chroma-r {
+  transform: translate3d(var(--rgb-shift, 1.5px), 0, 0);
+  mix-blend-mode: screen;
+  opacity: 0.14;
+  filter: sepia(1) saturate(4) hue-rotate(-35deg);
+  mask-image: radial-gradient(ellipse 72% 72% at 50% 50%, transparent 55%, black 100%);
+  -webkit-mask-image: radial-gradient(ellipse 72% 72% at 50% 50%, transparent 55%, black 100%);
+}
+
+.carousel-chroma-b {
+  transform: translate3d(calc(var(--rgb-shift, 1.5px) * -1), 0, 0);
+  mix-blend-mode: screen;
+  opacity: 0.13;
+  filter: sepia(1) saturate(4) hue-rotate(175deg);
+  mask-image: radial-gradient(ellipse 72% 72% at 50% 50%, transparent 55%, black 100%);
+  -webkit-mask-image: radial-gradient(ellipse 72% 72% at 50% 50%, transparent 55%, black 100%);
+}
+
+/* Phantom Spotlight & Halo Helpers */
+.pg-cell {
+  position: absolute;
+  background-color: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background-color 0.28s ease, border-color 0.28s ease;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  transform-style: preserve-3d;
+  will-change: transform, opacity;
+}
+
+.pg-cell:hover {
+  background-color: rgba(252, 196, 75, 0.14);
+  border-color: rgba(252, 196, 75, 0.55);
+}
+
+.pg-thumb-wrap {
+  position: relative;
+  flex: 1;
+  border-radius: 6px;
+  overflow: hidden;
+  margin-bottom: 10px;
+  background: #141416;
+}
+
+.pg-thumb,
+.pg-thumb-chroma-r,
+.pg-thumb-chroma-b {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+}
+
+/* Light, refined editorial chromatic aberration fringe (intensifies subtly at edges & during drag) */
+.pg-thumb-chroma-r {
+  transform: translate3d(var(--rgb-shift, 1px), 0, 0) scale(1.015);
+  mix-blend-mode: screen;
+  opacity: calc(var(--pg-chroma, 0.3) * 0.22);
+  filter: sepia(1) saturate(4) hue-rotate(-35deg);
+  pointer-events: none;
+}
+
+.pg-thumb-chroma-b {
+  transform: translate3d(calc(var(--rgb-shift, 1px) * -1), 0, 0) scale(1.015);
+  mix-blend-mode: screen;
+  opacity: calc(var(--pg-chroma, 0.3) * 0.20);
+  filter: sepia(1) saturate(4) hue-rotate(175deg);
+  pointer-events: none;
+}
+
+.pg-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #a1a1aa;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+
+.pg-meta span:first-child {
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #f4f4f5;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding-right: 8px;
+}
+
+.pg-spotlight {
+  background: radial-gradient(
+    circle 360px at var(--mx, 50%) var(--my, 50%),
+    rgba(255, 255, 255, 0.42) 0%,
+    rgba(252, 196, 75, 0.14) 28%,
+    rgba(255, 255, 255, 0.05) 52%,
+    rgba(0, 0, 0, 0) 68%,
+    rgba(0, 0, 0, 0.36) 100%
+  );
+  mix-blend-mode: overlay;
+  transition: background 0.05s linear;
+}
+
+/* Subtle radial editorial lens chromatic halo around the far perimeter */
+.pg-chroma-ring {
+  background:
+    radial-gradient(ellipse 92% 88% at 50% 50%, transparent 66%, rgba(76, 82, 252, 0.09) 86%, rgba(252, 196, 75, 0.08) 96%, transparent 100%);
+  mix-blend-mode: screen;
+  transition: opacity 0.25s ease;
+}
+
+.pg-vignette {
+  background: radial-gradient(
+    ellipse at center,
+    transparent 34%,
+    rgba(13, 13, 15, 0.22) 64%,
+    rgba(13, 13, 15, 0.82) 92%,
+    rgba(13, 13, 15, 0.98) 100%
+  );
+}
+
+@keyframes pgCaretBlink {
+  50% { opacity: 0; }
+}
+
+.pg-caret {
+  animation: pgCaretBlink 0.8s steps(1) infinite;
+}
+
+.overlay-backdrop {
+  transition: opacity 0.25s ease;
+}
+
+.sheet-panel {
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #dyno-preloader svg { transition: none; }
+  .reveal { opacity: 1; filter: none; transform: none; transition: none; }
+  .carousel-progress-active { animation: none; transform: scaleX(1); }
+  .pg-cell { transition: none !important; }
+}

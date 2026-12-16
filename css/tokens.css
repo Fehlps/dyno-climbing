@@ -1,0 +1,140 @@
+/* ==========================================================================
+   DYNO Design System — Base Tokens (v1.0)
+   Escala: 4px | Acessibilidade: WCAG 2.1 AA+ | Breakpoints: 360 / 768 / 1920
+   ========================================================================== */
+
+:root {
+  /* --- 1. Cores Primitivas --- */
+  --dyno-onyx-950: #0D0D0F;
+  --dyno-onyx-900: #18181A;
+  --dyno-onyx-850: #1A1A1C;
+  --dyno-graphite-800: #242424; /* Cor base solicitada */
+  --dyno-slate-700: #2E2E32;
+  --dyno-slate-600: #3A3A40;
+  --dyno-mist-400: #9A9AA4;
+  --dyno-mist-300: #B8B8C0;
+  --dyno-chalk-100: #F5F5F7;
+
+  --dyno-amber-400: #FCC44B;    /* Cor de contraste primária */
+  --dyno-amber-300: #FFD270;    /* Hover de contraste */
+  --dyno-amber-500: #E5AC32;    /* Active */
+
+  --dyno-purple-500: #4C52FC;   /* Exclusivo para gradientes em glass */
+
+  --dyno-green-400: #34D399;
+  --dyno-red-400: #F87171;
+  --dyno-blue-400: #60A5FA;
+
+  /* --- 2. Cores Semânticas --- */
+  --bg-preloader: var(--dyno-onyx-950);
+  --bg-deep: var(--dyno-onyx-850);
+  --bg-base: var(--dyno-graphite-800);
+  --surface-1: var(--dyno-slate-700);
+  --surface-2: var(--dyno-slate-600);
+
+  --text-primary: var(--dyno-chalk-100);
+  --text-secondary: var(--dyno-mist-300);
+  --text-muted: var(--dyno-mist-400);
+  --text-on-amber: var(--dyno-onyx-900);
+
+  --accent-primary: var(--dyno-amber-400);
+  --accent-primary-hover: var(--dyno-amber-300);
+  --accent-primary-active: var(--dyno-amber-500);
+
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --border-amber: rgba(252, 196, 75, 0.45);
+
+  --status-success: var(--dyno-green-400);
+  --status-error: var(--dyno-red-400);
+  --status-info: var(--dyno-blue-400);
+
+  /* --- 3. Glassmorphism Controlado (Gradiente MUITO suave + ruído sutil) --- */
+  --glass-bg: linear-gradient(
+    135deg,
+    rgba(76, 82, 252, 0.08) 0%,
+    rgba(36, 36, 36, 0.82) 52%,
+    rgba(252, 196, 75, 0.035) 100%
+  );
+  --glass-bg-hover: linear-gradient(
+    135deg,
+    rgba(76, 82, 252, 0.12) 0%,
+    rgba(46, 46, 50, 0.86) 52%,
+    rgba(252, 196, 75, 0.05) 100%
+  );
+  --glass-noise: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.045'/%3E%3C/svg%3E");
+  --glass-border: rgba(255, 255, 255, 0.08);
+  --glass-blur: 20px;
+  --glass-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+
+  /* --- 4. Tipografia --- */
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --tracking-wordmark: -0.03em;
+  --tracking-display: -0.025em;
+  --tracking-heading: -0.02em;
+
+  /* --- 5. Escala Espacial de 4px --- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-20: 80px;
+  --space-24: 96px;
+  --space-32: 128px;
+
+  /* --- 6. Raios de Borda (Múltiplos de 4px) --- */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-full: 9999px;
+
+  /* --- 7. Motion & Curvas --- */
+  --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --duration-fast: 150ms;
+  --duration-base: 280ms;
+  --duration-slow: 600ms;
+
+  /* --- 8. Foco Acessível (WCAG AA) --- */
+  --focus-ring: 2px solid var(--accent-primary);
+  --focus-offset: 2px;
+}
+
+/* Utilitários base do Design System */
+.dyno-wordmark {
+  font-family: var(--font-sans);
+  font-weight: 800;
+  letter-spacing: var(--tracking-wordmark);
+  text-transform: uppercase;
+  line-height: 0.95;
+  font-kerning: normal;
+}
+
+.dyno-glass {
+  background: var(--glass-bg);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+}
+
+:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
