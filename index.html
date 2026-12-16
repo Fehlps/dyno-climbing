@@ -422,7 +422,7 @@
       <!-- Unified Sticky Footer (Mobile + Tablet + Desktop) -->
       <div
         id="pdp-sticky-footer"
-        class="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-[#E4E4E7] shadow-[0_-8px_28px_rgba(0,0,0,0.06)]"
+        class="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-[#E4E4E7] shadow-[0_-8px_28px_rgba(0,0,0,0.06)] transition-all duration-300 ease-out translate-y-full opacity-0 pointer-events-none"
       >
         <div class="max-w-[1440px] mx-auto px-4 tablet:px-8 desktop:px-16 py-3 flex items-center justify-between gap-3 tablet:gap-6">
           <!-- Mobile & Tablet: Back button on left ("Voltar" + tight icon spacing) -->
@@ -449,7 +449,7 @@
           <!-- Price + Primary Actions -->
           <div class="flex items-center gap-2.5 tablet:gap-4 ml-auto">
             <div class="flex flex-col text-left tablet:text-right shrink-0">
-              <span class="text-[11px] text-[#71717A] leading-tight">À vista ou 6x</span>
+              <span id="sticky-price-label" class="text-[11px] text-[#71717A] leading-tight">À vista ou 6x</span>
               <strong id="sticky-buy-price" class="text-base tablet:text-xl font-bold text-[#18181B] tabular-nums leading-tight">R$ 749,00</strong>
             </div>
             <button

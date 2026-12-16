@@ -31,6 +31,16 @@ let activeViewer: Viewer3DHandle | null = null;
 let lastHomeScrollY = 0;
 let cart: CartItem[] = [];
 let checkoutStep: 1 | 2 | 3 = 1;
+let checkoutShippingMethod: 'standard' | 'express' = 'standard';
+let checkoutPaymentMethod: 'card' | 'pix' = 'card';
+let checkoutInstallments = 6;
+let checkoutDeliveryData = { name: '', email: '', cep: '', address: '', complement: '' };
+let lastOrderNumber = '';
+
+// PDP Sticky Footer smart visibility state
+let pdpBuyActionsVisible = true;
+let pdpAddedToCart = false;
+let pdpBuyObserver: IntersectionObserver | null = null;
 
 // Full-Bleed Cinematic Carousel State
 let slideIndex = 0;
@@ -788,7 +798,7 @@ function openProductView(product: Product, pushHistory = true) {
             : ''
         }
 
-        <div class="flex flex-col gap-3 pt-1">
+        <div id="pdp-buy-actions" class="flex flex-col gap-3 pt-1">
           <button type="button" id="btn-pdp-add" class="w-full h-12 rounded-lg bg-[#FCC44B] hover:bg-[#FFD270] active:bg-[#E5AC32] text-[#18181B] font-semibold text-[15px] inline-flex items-center justify-center gap-2 transition-colors">
             ${renderIcon('ShoppingBag', 18)}
             <span>Adicionar ao carrinho</span>
@@ -925,6 +935,8 @@ function openProductView(product: Product, pushHistory = true) {
 
   const handleAdd = (triggerBtn?: HTMLButtonElement | null) => {
     addToCart(product, selectedSize);
+    pdpAddedToCart = true;
+    updatePdpStickyFooter();
     if (triggerBtn) {
       const original = triggerBtn.innerHTML;
       triggerBtn.innerHTML = `${renderIcon('Check', 18)} <span>Adicionado ao carrinho</span>`;
@@ -932,13 +944,61 @@ function openProductView(product: Product, pushHistory = true) {
     }
   };
   const handleBuyNow = () => {
-    addToCart(product, selectedSize);
+    if (cart.length === 0) addToCart(product, selectedSize);
     openCartOverlay(true);
   };
   $('#btn-pdp-add')?.addEventListener('click', (e) => handleAdd(e.currentTarget as HTMLButtonElement));
   $('#btn-pdp-buy-now')?.addEventListener('click', handleBuyNow);
   bindOnce($('#sticky-add-btn'), (e) => handleAdd(e.currentTarget as HTMLButtonElement));
   bindOnce($('#sticky-buy-btn'), handleBuyNow);
+
+  // Smart PDP Sticky Footer observer:
+  // Visible ONLY when the Buy Box CTAs are out of view OR after the user clicks "Adicionar ao carrinho"
+  if (pdpBuyObserver) {
+    pdpBuyObserver.disconnect();
+    pdpBuyObserver = null;
+  }
+  pdpAddedToCart = false;
+  const buyActionsEl = $('#pdp-buy-actions');
+  if (buyActionsEl) {
+    const rect = buyActionsEl.getBoundingClientRect();
+    pdpBuyActionsVisible = rect.top < window.innerHeight && rect.bottom > 0;
+    updatePdpStickyFooter();
+    pdpBuyObserver = new IntersectionObserver(
+      (entries) => {
+        pdpBuyActionsVisible = entries[0]?.isIntersecting ?? false;
+        updatePdpStickyFooter();
+      },
+      { threshold: 0.1 }
+    );
+    pdpBuyObserver.observe(buyActionsEl);
+  }
+}
+
+function updatePdpStickyFooter() {
+  const footer = $('#pdp-sticky-footer');
+  if (!footer || !currentProduct) return;
+
+  const shouldShow = !pdpBuyActionsVisible || pdpAddedToCart;
+  footer.classList.toggle('translate-y-0', shouldShow);
+  footer.classList.toggle('opacity-100', shouldShow);
+  footer.classList.toggle('pointer-events-auto', shouldShow);
+  footer.classList.toggle('translate-y-full', !shouldShow);
+  footer.classList.toggle('opacity-0', !shouldShow);
+  footer.classList.toggle('pointer-events-none', !shouldShow);
+  footer.setAttribute('aria-hidden', String(!shouldShow));
+
+  const labelEl = $('#sticky-price-label');
+  const priceEl = $('#sticky-buy-price');
+  if (pdpAddedToCart && cart.length > 0) {
+    const totalQty = cart.reduce((a, b) => a + b.qty, 0);
+    const cartSubtotal = cart.reduce((a, b) => a + b.product.price * b.qty, 0);
+    if (labelEl) labelEl.textContent = `Sacola (${totalQty} ${totalQty === 1 ? 'item' : 'itens'})`;
+    if (priceEl) priceEl.textContent = formatBRL(cartSubtotal);
+  } else {
+    if (labelEl) labelEl.textContent = 'À vista ou 6x';
+    if (priceEl) priceEl.textContent = formatBRL(currentProduct.price);
+  }
 }
 
 function closeProductView(updateUrl = false, restoreScroll = true) {
@@ -946,6 +1006,11 @@ function closeProductView(updateUrl = false, restoreScroll = true) {
     activeViewer.dispose();
     activeViewer = null;
   }
+  if (pdpBuyObserver) {
+    pdpBuyObserver.disconnect();
+    pdpBuyObserver = null;
+  }
+  pdpAddedToCart = false;
   currentProduct = null;
   $('#product-view')?.classList.add('hidden');
   $('#home-view')?.classList.remove('hidden');
@@ -1079,6 +1144,23 @@ function openProduct3DModal(product: Product) {
   });
 }
 
+function goToHomeTop() {
+  closeModal();
+  const wasOnProduct = Boolean(currentProduct);
+  if (wasOnProduct) {
+    closeProductView(true, false);
+  }
+  if (window.location.hash || window.location.search) {
+    window.history.replaceState({}, '', window.location.pathname);
+  }
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  window.scrollTo({
+    top: 0,
+    behavior: (wasOnProduct || reducedMotion ? 'instant' : 'smooth') as ScrollBehavior,
+  });
+  updateNavbarTheme();
+}
+
 function openCartOverlay(startCheckout = false) {
   checkoutStep = 1;
   renderCartContent(startCheckout);
@@ -1086,9 +1168,19 @@ function openCartOverlay(startCheckout = false) {
 
 function renderCartContent(isCheckout: boolean) {
   const subtotal = cart.reduce((s, i) => s + i.product.price * i.qty, 0);
-  const freeShipping = subtotal >= 399 || subtotal === 0;
-  const shipping = freeShipping ? 0 : 29;
-  const total = subtotal + shipping;
+  const totalQty = cart.reduce((a, b) => a + b.qty, 0);
+  const freeStandard = subtotal >= 399 || subtotal === 0;
+  const standardCost = freeStandard ? 0 : 29;
+  const expressCost = freeStandard ? 19.9 : 39.9;
+  const shipping = isCheckout
+    ? checkoutShippingMethod === 'express'
+      ? expressCost
+      : standardCost
+    : standardCost;
+  const baseTotal = subtotal + shipping;
+  const isPix = isCheckout && checkoutStep === 2 && checkoutPaymentMethod === 'pix';
+  const pixDiscount = isPix ? baseTotal * 0.05 : 0;
+  const finalTotal = baseTotal - pixDiscount;
   const mobile = isMobileOrTablet();
 
   // Checkout is ALWAYS a Full-Screen Modal (never a bottom sticky sheet!)
@@ -1098,8 +1190,115 @@ function renderCartContent(isCheckout: boolean) {
     ? 'pointer-events-auto sheet-panel w-full max-h-[90svh] overflow-y-auto bg-white rounded-t-[24px] p-5 pt-3 flex flex-col gap-5 text-left shadow-2xl'
     : 'pointer-events-auto sheet-panel w-full max-w-[440px] h-full overflow-y-auto bg-white p-6 flex flex-col justify-between gap-6 text-left shadow-2xl border-l border-[#E4E4E7]';
 
+  const summaryColumnHtml = `
+    <aside class="lg:col-span-5">
+      <div class="lg:sticky lg:top-6 rounded-2xl bg-[#FAFAFA] border border-[#E4E4E7] p-5 tablet:p-6 flex flex-col gap-5 text-left">
+        <div class="flex items-center justify-between border-b border-[#E4E4E7] pb-3">
+          <h3 class="text-base font-bold text-[#18181B]">Resumo do pedido</h3>
+          <span class="text-xs font-semibold text-[#71717A] tabular-nums">${totalQty} ${totalQty === 1 ? 'item' : 'itens'}</span>
+        </div>
+
+        <div class="flex flex-col gap-3 max-h-[300px] overflow-y-auto pr-1">
+          ${cart
+            .map(
+              (item) => `
+            <div class="flex items-start gap-3 pb-3 border-b border-[#E4E4E7]/70 last:border-b-0 last:pb-0">
+              <div class="w-16 h-16 rounded-xl bg-[#141416] overflow-hidden shrink-0 border border-[#E4E4E7]">
+                <img src="${item.product.gallery[0]}" alt="${item.product.name}" class="w-full h-full object-cover" />
+              </div>
+              <div class="flex-1 min-w-0 flex flex-col gap-0.5">
+                <strong class="text-sm font-semibold text-[#18181B] leading-snug">${item.product.name}</strong>
+                <span class="text-xs text-[#71717A]">${item.product.categoryLabel}${item.size ? ` · Tam. ${item.size} BR` : ''}</span>
+                <div class="flex items-center justify-between pt-1 text-xs tabular-nums">
+                  <span class="text-[#52525B]">Qtd: ${item.qty}</span>
+                  <strong class="text-sm text-[#18181B]">${formatBRL(item.product.price * item.qty)}</strong>
+                </div>
+              </div>
+            </div>
+          `
+            )
+            .join('')}
+        </div>
+
+        <div class="flex flex-col gap-2.5 pt-3 border-t border-[#E4E4E7] text-sm tabular-nums">
+          <div class="flex justify-between text-[#52525B]">
+            <span>Produtos (${totalQty})</span>
+            <span>${formatBRL(subtotal)}</span>
+          </div>
+          <div class="flex justify-between text-[#52525B]">
+            <span>Taxa de entrega (${checkoutShippingMethod === 'express' ? 'Expressa' : 'Padrão'})</span>
+            <span class="${shipping === 0 ? 'text-[#16A34A] font-semibold' : ''}">${shipping === 0 ? 'Grátis' : formatBRL(shipping)}</span>
+          </div>
+          ${
+            isPix
+              ? `<div class="flex justify-between text-[#16A34A] font-semibold">
+                  <span>Desconto Pix (5%)</span>
+                  <span>- ${formatBRL(pixDiscount)}</span>
+                </div>`
+              : ''
+          }
+          <div class="flex justify-between items-baseline font-bold text-lg text-[#18181B] pt-3 border-t border-[#E4E4E7]">
+            <span>Total</span>
+            <span>${formatBRL(finalTotal)}</span>
+          </div>
+          ${
+            checkoutStep === 2 && checkoutPaymentMethod === 'card'
+              ? `<p class="text-xs text-[#71717A] text-right">ou ${checkoutInstallments}x de ${formatBRL(finalTotal / checkoutInstallments)} sem juros</p>`
+              : ''
+          }
+        </div>
+
+        <div class="pt-2 border-t border-[#E4E4E7] flex flex-col gap-2 text-xs text-[#52525B]">
+          <div class="flex items-center gap-2">${renderIcon('ShieldCheck', 14)} <span>Pagamento criptografado · Primeira troca grátis</span></div>
+          <div class="flex items-center gap-2">${renderIcon('Truck', 14)} <span>Envio rastreado para todo o Brasil</span></div>
+        </div>
+      </div>
+    </aside>
+  `;
+
   let bodyHtml = '';
-  if (cart.length === 0) {
+  if (isCheckout && checkoutStep === 3) {
+    bodyHtml = `
+      <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
+        <span class="whitespace-nowrap px-3 py-1 rounded-full bg-[#242424] text-white">1. Entrega</span>
+        <span class="whitespace-nowrap px-3 py-1 rounded-full bg-[#242424] text-white">2. Pagamento</span>
+        <span class="whitespace-nowrap px-3 py-1 rounded-full bg-[#16A34A] text-white">3. Confirmado</span>
+      </div>
+      <div class="py-12 tablet:py-16 max-w-[520px] mx-auto w-full flex flex-col items-center text-center gap-6">
+        <div class="dyno-confirm-stage w-28 h-28">
+          <div class="dyno-confirm-rotor">
+            <div class="dyno-confirm-face bg-[#E4E4E7] border border-[#D4D4D8] shadow-inner">
+              <img src="/images/dyno-logo-dn-bw-light.svg" alt="DYNO." class="w-16 h-16 object-contain select-none" />
+            </div>
+            <div class="dyno-confirm-face dyno-confirm-back bg-[#16A34A] shadow-[0_14px_36px_rgba(22,163,74,0.35)]">
+              <svg width="52" height="52" viewBox="0 0 52 52" fill="none" aria-hidden="true">
+                <path class="dyno-check-path" d="M13 27.5L22 36.5L39 17.5" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="dyno-confirm-copy flex flex-col items-center gap-2.5">
+          <span class="inline-flex items-center px-3 py-1 rounded-full bg-[#F4F4F5] text-[#52525B] text-xs font-semibold tabular-nums">
+            Pedido #${lastOrderNumber}
+          </span>
+          <h3 class="text-2xl tablet:text-3xl font-bold tracking-[-0.02em] text-[#18181B]">
+            Sua compra foi confirmada
+          </h3>
+          <p class="text-sm tablet:text-base text-[#52525B] max-w-[400px] leading-relaxed">
+            Acompanhe sua compra através do seu e-mail${checkoutDeliveryData.email ? ` (<strong class="text-[#18181B] font-semibold">${checkoutDeliveryData.email}</strong>)` : ''}.
+          </p>
+          <button
+            type="button"
+            id="btn-confirm-home"
+            class="mt-4 h-12 px-8 rounded-lg bg-[#FCC44B] hover:bg-[#FFD270] active:bg-[#E5AC32] text-[#18181B] font-semibold text-[15px] inline-flex items-center justify-center gap-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FCC44B]"
+          >
+            <span>Voltar para a home</span>
+          </button>
+        </div>
+      </div>
+    `;
+  } else if (cart.length === 0) {
     bodyHtml = `
       <div class="py-12 flex flex-col items-center text-center gap-3">
         <div class="w-12 h-12 rounded-full bg-[#F4F4F5] flex items-center justify-center text-[#52525B]">${renderIcon('ShoppingBag', 22)}</div>
@@ -1131,8 +1330,8 @@ function renderCartContent(isCheckout: boolean) {
       </div>
       <div class="p-4 rounded-xl bg-[#FAFAFA] border border-[#E4E4E7] flex flex-col gap-2 text-sm tabular-nums">
         <div class="flex justify-between text-[#52525B]"><span>Subtotal</span><span>${formatBRL(subtotal)}</span></div>
-        <div class="flex justify-between text-[#52525B]"><span>Frete</span><span class="${freeShipping ? 'text-[#16A34A] font-semibold' : ''}">${freeShipping ? 'Grátis' : formatBRL(shipping)}</span></div>
-        <div class="flex justify-between font-bold text-base text-[#18181B] pt-2 border-t border-[#E4E4E7]"><span>Total</span><span>${formatBRL(total)}</span></div>
+        <div class="flex justify-between text-[#52525B]"><span>Frete</span><span class="${freeStandard ? 'text-[#16A34A] font-semibold' : ''}">${freeStandard ? 'Grátis' : formatBRL(standardCost)}</span></div>
+        <div class="flex justify-between font-bold text-base text-[#18181B] pt-2 border-t border-[#E4E4E7]"><span>Total</span><span>${formatBRL(subtotal + standardCost)}</span></div>
       </div>
       <button type="button" id="btn-go-checkout" class="w-full h-12 rounded-lg bg-[#FCC44B] hover:bg-[#FFD270] text-[#18181B] font-semibold text-[15px] inline-flex items-center justify-center gap-2">
         <span>Finalizar compra</span>
@@ -1140,42 +1339,174 @@ function renderCartContent(isCheckout: boolean) {
       </button>
     `;
   } else {
+    const leftStepHtml =
+      checkoutStep === 1
+        ? `
+        <form id="checkout-step-1" class="flex flex-col gap-5">
+          <div class="flex flex-col gap-4 p-5 rounded-2xl border border-[#E4E4E7] bg-white">
+            <h3 class="text-base font-bold text-[#18181B]">Endereço de entrega</h3>
+            <div class="grid grid-cols-1 tablet:grid-cols-2 gap-4">
+              <div class="flex flex-col gap-1.5">
+                <label class="text-xs font-medium text-[#18181B]" for="chk-name">Nome completo</label>
+                <input id="chk-name" required type="text" value="${checkoutDeliveryData.name}" placeholder="Seu nome completo" class="h-11 px-3 rounded-lg border border-[#D4D4D8] text-sm focus:outline-none focus:border-[#FCC44B]" />
+              </div>
+              <div class="flex flex-col gap-1.5">
+                <label class="text-xs font-medium text-[#18181B]" for="chk-email">E-mail para acompanhamento</label>
+                <input id="chk-email" required type="email" value="${checkoutDeliveryData.email}" placeholder="voce@email.com" class="h-11 px-3 rounded-lg border border-[#D4D4D8] text-sm focus:outline-none focus:border-[#FCC44B]" />
+              </div>
+            </div>
+            <div class="grid grid-cols-1 tablet:grid-cols-3 gap-4">
+              <div class="flex flex-col gap-1.5">
+                <label class="text-xs font-medium text-[#18181B]" for="chk-cep">CEP</label>
+                <input id="chk-cep" required type="text" value="${checkoutDeliveryData.cep}" placeholder="01310-100" class="h-11 px-3 rounded-lg border border-[#D4D4D8] text-sm focus:outline-none focus:border-[#FCC44B]" />
+              </div>
+              <div class="tablet:col-span-2 flex flex-col gap-1.5">
+                <label class="text-xs font-medium text-[#18181B]" for="chk-address">Endereço</label>
+                <input id="chk-address" required type="text" value="${checkoutDeliveryData.address}" placeholder="Rua, número e bairro" class="h-11 px-3 rounded-lg border border-[#D4D4D8] text-sm focus:outline-none focus:border-[#FCC44B]" />
+              </div>
+            </div>
+            <div class="flex flex-col gap-1.5">
+              <label class="text-xs font-medium text-[#18181B]" for="chk-complement">Complemento (opcional)</label>
+              <input id="chk-complement" type="text" value="${checkoutDeliveryData.complement}" placeholder="Apartamento, bloco ou ponto de referência" class="h-11 px-3 rounded-lg border border-[#D4D4D8] text-sm focus:outline-none focus:border-[#FCC44B]" />
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-3 p-5 rounded-2xl border border-[#E4E4E7] bg-white">
+            <h3 class="text-base font-bold text-[#18181B]">Taxas e opções de entrega</h3>
+            <label class="flex items-center justify-between gap-3 p-3.5 rounded-xl border-2 cursor-pointer transition-colors ${checkoutShippingMethod === 'standard' ? 'border-[#242424] bg-[#FAFAFA]' : 'border-[#E4E4E7] hover:border-[#A1A1AA]'}">
+              <div class="flex items-center gap-3">
+                <input type="radio" name="shipping-method" value="standard" ${checkoutShippingMethod === 'standard' ? 'checked' : ''} class="accent-[#242424] w-4 h-4" />
+                <div class="flex flex-col">
+                  <span class="text-sm font-semibold text-[#18181B]">Entrega Padrão</span>
+                  <span class="text-xs text-[#71717A]">Receba em 4 a 6 dias úteis</span>
+                </div>
+              </div>
+              <span class="text-sm font-bold tabular-nums ${standardCost === 0 ? 'text-[#16A34A]' : 'text-[#18181B]'}">${standardCost === 0 ? 'Grátis' : formatBRL(standardCost)}</span>
+            </label>
+            <label class="flex items-center justify-between gap-3 p-3.5 rounded-xl border-2 cursor-pointer transition-colors ${checkoutShippingMethod === 'express' ? 'border-[#242424] bg-[#FAFAFA]' : 'border-[#E4E4E7] hover:border-[#A1A1AA]'}">
+              <div class="flex items-center gap-3">
+                <input type="radio" name="shipping-method" value="express" ${checkoutShippingMethod === 'express' ? 'checked' : ''} class="accent-[#242424] w-4 h-4" />
+                <div class="flex flex-col">
+                  <span class="text-sm font-semibold text-[#18181B]">Entrega Expressa DYNO.</span>
+                  <span class="text-xs text-[#71717A]">Receba em 1 a 2 dias úteis com prioridade</span>
+                </div>
+              </div>
+              <span class="text-sm font-bold tabular-nums text-[#18181B]">${formatBRL(expressCost)}</span>
+            </label>
+          </div>
+
+          <button type="submit" class="w-full h-12 rounded-lg bg-[#FCC44B] hover:bg-[#FFD270] text-[#18181B] font-semibold text-[15px] inline-flex items-center justify-center gap-2 transition-colors">
+            <span>Continuar para pagamento</span>
+            ${renderIcon('ArrowRight', 18)}
+          </button>
+        </form>
+      `
+        : `
+        <form id="checkout-step-2" class="flex flex-col gap-5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-bold text-[#18181B]">Escolha como pagar</h3>
+            <button type="button" id="btn-back-step-1" class="text-xs font-semibold text-[#52525B] hover:text-[#18181B] underline underline-offset-4">Alterar entrega</button>
+          </div>
+
+          <!-- Amazon-style Option 1: Credit Card -->
+          <div class="rounded-2xl border-2 transition-colors overflow-hidden ${checkoutPaymentMethod === 'card' ? 'border-[#242424] bg-white' : 'border-[#E4E4E7] bg-[#FAFAFA]'}">
+            <label class="flex items-center justify-between gap-3 p-4 tablet:p-5 cursor-pointer">
+              <div class="flex items-center gap-3">
+                <input type="radio" name="pay-method" value="card" ${checkoutPaymentMethod === 'card' ? 'checked' : ''} class="accent-[#242424] w-4 h-4" />
+                <div class="flex flex-col">
+                  <span class="text-sm tablet:text-[15px] font-bold text-[#18181B]">Cartão de crédito</span>
+                  <span class="text-xs text-[#71717A]">Em até 6x de ${formatBRL(baseTotal / 6)} sem juros</span>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5 text-[10px] font-bold tracking-wider text-[#52525B]">
+                <span class="px-2 py-0.5 rounded bg-[#F4F4F5] border border-[#E4E4E7]">VISA</span>
+                <span class="px-2 py-0.5 rounded bg-[#F4F4F5] border border-[#E4E4E7]">MASTER</span>
+                <span class="px-2 py-0.5 rounded bg-[#F4F4F5] border border-[#E4E4E7]">ELO</span>
+              </div>
+            </label>
+            ${
+              checkoutPaymentMethod === 'card'
+                ? `
+              <div class="px-4 tablet:px-5 pb-5 pt-2 border-t border-[#E4E4E7] flex flex-col gap-4">
+                <div class="flex flex-col gap-1.5">
+                  <label class="text-xs font-medium text-[#18181B]" for="card-number">Número do cartão</label>
+                  <input id="card-number" required type="text" inputmode="numeric" maxlength="19" placeholder="0000 0000 0000 0000" class="h-11 px-3 rounded-lg border border-[#D4D4D8] text-sm tabular-nums focus:outline-none focus:border-[#FCC44B]" />
+                </div>
+                <div class="flex flex-col gap-1.5">
+                  <label class="text-xs font-medium text-[#18181B]" for="card-holder">Nome impresso no cartão</label>
+                  <input id="card-holder" required type="text" placeholder="COMO ESTÁ NO CARTÃO" class="h-11 px-3 rounded-lg border border-[#D4D4D8] text-sm uppercase focus:outline-none focus:border-[#FCC44B]" />
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                  <div class="flex flex-col gap-1.5">
+                    <label class="text-xs font-medium text-[#18181B]" for="card-exp">Validade</label>
+                    <input id="card-exp" required type="text" inputmode="numeric" maxlength="5" placeholder="MM/AA" class="h-11 px-3 rounded-lg border border-[#D4D4D8] text-sm tabular-nums focus:outline-none focus:border-[#FCC44B]" />
+                  </div>
+                  <div class="flex flex-col gap-1.5">
+                    <label class="text-xs font-medium text-[#18181B]" for="card-cvv">Código de segurança (CVV)</label>
+                    <input id="card-cvv" required type="password" inputmode="numeric" maxlength="4" placeholder="123" class="h-11 px-3 rounded-lg border border-[#D4D4D8] text-sm tabular-nums focus:outline-none focus:border-[#FCC44B]" />
+                  </div>
+                </div>
+                <div class="flex flex-col gap-1.5">
+                  <label class="text-xs font-medium text-[#18181B]" for="card-installments">Parcelamento</label>
+                  <select id="card-installments" class="h-11 px-3 rounded-lg border border-[#D4D4D8] bg-white text-sm text-[#18181B] tabular-nums focus:outline-none focus:border-[#FCC44B]">
+                    ${[1, 2, 3, 4, 5, 6]
+                      .map(
+                        (n) =>
+                          `<option value="${n}" ${checkoutInstallments === n ? 'selected' : ''}>${n}x de ${formatBRL(baseTotal / n)} sem juros${n === 1 ? ' (à vista)' : ''}</option>`
+                      )
+                      .join('')}
+                  </select>
+                </div>
+              </div>
+            `
+                : ''
+            }
+          </div>
+
+          <!-- Amazon-style Option 2: Pix -->
+          <div class="rounded-2xl border-2 transition-colors overflow-hidden ${checkoutPaymentMethod === 'pix' ? 'border-[#242424] bg-white' : 'border-[#E4E4E7] bg-[#FAFAFA]'}">
+            <label class="flex items-center justify-between gap-3 p-4 tablet:p-5 cursor-pointer">
+              <div class="flex items-center gap-3">
+                <input type="radio" name="pay-method" value="pix" ${checkoutPaymentMethod === 'pix' ? 'checked' : ''} class="accent-[#242424] w-4 h-4" />
+                <div class="flex flex-col">
+                  <span class="text-sm tablet:text-[15px] font-bold text-[#18181B]">Pix</span>
+                  <span class="text-xs text-[#71717A]">Aprovação imediata · ${formatBRL(baseTotal * 0.95)}</span>
+                </div>
+              </div>
+              <span class="whitespace-nowrap px-2.5 py-1 rounded-full bg-[#DCFCE7] text-[#14532D] text-[11px] font-bold">5% OFF</span>
+            </label>
+            ${
+              checkoutPaymentMethod === 'pix'
+                ? `
+              <div class="px-4 tablet:px-5 pb-5 pt-3 border-t border-[#E4E4E7] flex flex-col gap-3 text-xs text-[#52525B] leading-relaxed">
+                <p>Ao confirmar o pedido, geramos o <strong>QR Code</strong> e o código <strong>Pix Copia e Cola</strong> válidos por 30 minutos. O pagamento é aprovado em segundos e libera o envio prioritário.</p>
+                <div class="p-3 rounded-xl bg-[#DCFCE7]/60 border border-[#BBF7D0] text-[#14532D] font-medium flex items-center justify-between tabular-nums">
+                  <span>Você economiza com Pix</span>
+                  <strong>${formatBRL(baseTotal * 0.05)}</strong>
+                </div>
+              </div>
+            `
+                : ''
+            }
+          </div>
+
+          <p class="text-xs text-[#71717A]">Ambiente de demonstração gratuito. Nenhuma cobrança real será realizada.</p>
+          <button type="submit" id="btn-confirm-order" class="w-full h-12 rounded-lg bg-[#FCC44B] hover:bg-[#FFD270] text-[#18181B] font-semibold text-[15px] inline-flex items-center justify-center gap-2 transition-colors">
+            <span>Confirmar pedido · ${formatBRL(finalTotal)}</span>
+          </button>
+        </form>
+      `;
+
     bodyHtml = `
       <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
         <span class="whitespace-nowrap px-3 py-1 rounded-full ${checkoutStep >= 1 ? 'bg-[#242424] text-white' : 'bg-[#F4F4F5] text-[#71717A]'}">1. Entrega</span>
         <span class="whitespace-nowrap px-3 py-1 rounded-full ${checkoutStep >= 2 ? 'bg-[#242424] text-white' : 'bg-[#F4F4F5] text-[#71717A]'}">2. Pagamento</span>
-        <span class="whitespace-nowrap px-3 py-1 rounded-full ${checkoutStep === 3 ? 'bg-[#16A34A] text-white' : 'bg-[#F4F4F5] text-[#71717A]'}">3. Confirmado</span>
+        <span class="whitespace-nowrap px-3 py-1 rounded-full bg-[#F4F4F5] text-[#71717A]">3. Confirmado</span>
       </div>
-      ${
-        checkoutStep === 1
-          ? `
-        <form id="checkout-step-1" class="flex flex-col gap-4">
-          <div class="flex flex-col gap-1.5"><label class="text-xs font-medium text-[#18181B]">Nome completo</label><input required type="text" placeholder="Seu nome" class="h-11 px-3 rounded-lg border border-[#D4D4D8] text-sm focus:outline-none focus:border-[#FCC44B]" /></div>
-          <div class="flex flex-col gap-1.5"><label class="text-xs font-medium text-[#18181B]">CEP</label><input required type="text" placeholder="01310-100" class="h-11 px-3 rounded-lg border border-[#D4D4D8] text-sm focus:outline-none focus:border-[#FCC44B]" /></div>
-          <div class="flex flex-col gap-1.5"><label class="text-xs font-medium text-[#18181B]">Endereço</label><input required type="text" placeholder="Rua, número e complemento" class="h-11 px-3 rounded-lg border border-[#D4D4D8] text-sm focus:outline-none focus:border-[#FCC44B]" /></div>
-          <button type="submit" class="w-full h-12 rounded-lg bg-[#FCC44B] hover:bg-[#FFD270] text-[#18181B] font-semibold text-sm">Continuar para pagamento</button>
-        </form>
-      `
-          : checkoutStep === 2
-          ? `
-        <div class="flex flex-col gap-4">
-          <div class="p-4 rounded-xl bg-[#FAFAFA] border border-[#E4E4E7] flex flex-col gap-3">
-            <label class="flex items-center gap-3 text-sm font-medium text-[#18181B] cursor-pointer"><input type="radio" name="pay" checked class="accent-[#242424]" /><span>Pix instantâneo: <strong>${formatBRL(total * 0.95)}</strong> (5% off)</span></label>
-            <label class="flex items-center gap-3 text-sm font-medium text-[#18181B] cursor-pointer"><input type="radio" name="pay" class="accent-[#242424]" /><span>Cartão de crédito: 6x de ${formatBRL(total / 6)} sem juros</span></label>
-          </div>
-          <p class="text-xs text-[#71717A]">Ambiente de demonstração gratuito. Nenhuma cobrança real será feita.</p>
-          <button type="button" id="btn-confirm-order" class="w-full h-12 rounded-lg bg-[#FCC44B] hover:bg-[#FFD270] text-[#18181B] font-semibold text-sm">Confirmar pedido</button>
-        </div>
-      `
-          : `
-        <div class="py-8 flex flex-col items-center text-center gap-3">
-          <div class="w-12 h-12 rounded-full bg-[#DCFCE7] text-[#16A34A] flex items-center justify-center">${renderIcon('Check', 24)}</div>
-          <strong class="text-lg text-[#18181B]">Pedido #DYNO-${Math.floor(1000 + Math.random() * 9000)} confirmado!</strong>
-          <p class="text-sm text-[#52525B]">Obrigado por escolher a DYNO. Enviamos os detalhes para o seu e-mail.</p>
-          <button type="button" data-close-modal class="mt-2 h-11 px-6 rounded-lg bg-[#242424] text-white text-sm font-semibold">Continuar navegando</button>
-        </div>
-      `
-      }
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div class="lg:col-span-7">${leftStepHtml}</div>
+        ${summaryColumnHtml}
+      </div>
     `;
   }
 
@@ -1183,9 +1514,9 @@ function renderCartContent(isCheckout: boolean) {
     `
     <div role="dialog" aria-modal="true" aria-label="${isCheckout ? 'Checkout DYNO.' : 'Seu Carrinho'}" class="${panelCls}">
       ${!isCheckout && mobile ? '<div class="w-10 h-1 rounded-full bg-[#D4D4D8] mx-auto mb-1"></div>' : ''}
-      <div class="${isCheckout ? 'w-full max-w-[600px] mx-auto flex flex-col gap-6 pt-2' : 'flex flex-col gap-5'}">
+      <div class="${isCheckout ? 'w-full max-w-[1120px] mx-auto flex flex-col gap-6 pt-2' : 'flex flex-col gap-5'}">
         <div class="flex items-center justify-between pb-3 ${isCheckout ? 'border-b border-[#E4E4E7]' : ''}">
-          <h2 class="text-xl tablet:text-2xl font-bold text-[#18181B]">${isCheckout ? 'Checkout DYNO.' : `Seu Carrinho (${cart.reduce((a, b) => a + b.qty, 0)})`}</h2>
+          <h2 class="text-xl tablet:text-2xl font-bold text-[#18181B]">${isCheckout ? 'Checkout DYNO.' : `Seu Carrinho (${totalQty})`}</h2>
           <button type="button" data-close-modal aria-label="Fechar" class="w-10 h-10 rounded-lg bg-[#F4F4F5] hover:bg-[#E4E4E7] text-[#18181B] inline-flex items-center justify-center">${renderIcon('X', 20)}</button>
         </div>
         ${bodyHtml}
@@ -1202,6 +1533,7 @@ function renderCartContent(isCheckout: boolean) {
       cart[i].qty -= 1;
       if (cart[i].qty <= 0) cart.splice(i, 1);
       updateCartBadge();
+      updatePdpStickyFooter();
       renderCartContent(false);
     });
   });
@@ -1210,6 +1542,7 @@ function renderCartContent(isCheckout: boolean) {
       const i = Number(b.dataset.qtyInc);
       cart[i].qty += 1;
       updateCartBadge();
+      updatePdpStickyFooter();
       renderCartContent(false);
     });
   });
@@ -1217,17 +1550,73 @@ function renderCartContent(isCheckout: boolean) {
     checkoutStep = 1;
     renderCartContent(true);
   });
+
+  // Step 1 shipping radio live update (preserves typed form values)
+  slot?.querySelectorAll<HTMLInputElement>('input[name="shipping-method"]').forEach((radio) => {
+    radio.addEventListener('change', () => {
+      checkoutDeliveryData = {
+        name: ($<HTMLInputElement>('#chk-name')?.value || '').trim(),
+        email: ($<HTMLInputElement>('#chk-email')?.value || '').trim(),
+        cep: ($<HTMLInputElement>('#chk-cep')?.value || '').trim(),
+        address: ($<HTMLInputElement>('#chk-address')?.value || '').trim(),
+        complement: ($<HTMLInputElement>('#chk-complement')?.value || '').trim(),
+      };
+      checkoutShippingMethod = radio.value === 'express' ? 'express' : 'standard';
+      renderCartContent(true);
+    });
+  });
+
   $('#checkout-step-1')?.addEventListener('submit', (e) => {
     e.preventDefault();
+    checkoutDeliveryData = {
+      name: ($<HTMLInputElement>('#chk-name')?.value || '').trim(),
+      email: ($<HTMLInputElement>('#chk-email')?.value || '').trim(),
+      cep: ($<HTMLInputElement>('#chk-cep')?.value || '').trim(),
+      address: ($<HTMLInputElement>('#chk-address')?.value || '').trim(),
+      complement: ($<HTMLInputElement>('#chk-complement')?.value || '').trim(),
+    };
     checkoutStep = 2;
     renderCartContent(true);
   });
-  $('#btn-confirm-order')?.addEventListener('click', () => {
-    checkoutStep = 3;
-    cart = [];
-    updateCartBadge();
+
+  // Step 2 Amazon-style payment switcher + card formatting
+  $('#btn-back-step-1')?.addEventListener('click', () => {
+    checkoutStep = 1;
     renderCartContent(true);
   });
+  slot?.querySelectorAll<HTMLInputElement>('input[name="pay-method"]').forEach((radio) => {
+    radio.addEventListener('change', () => {
+      checkoutPaymentMethod = radio.value === 'pix' ? 'pix' : 'card';
+      renderCartContent(true);
+    });
+  });
+  $('#card-installments')?.addEventListener('change', (e) => {
+    checkoutInstallments = Number((e.currentTarget as HTMLSelectElement).value) || 1;
+    renderCartContent(true);
+  });
+  const cardNumInput = $<HTMLInputElement>('#card-number');
+  cardNumInput?.addEventListener('input', () => {
+    const digits = cardNumInput.value.replace(/\D/g, '').slice(0, 16);
+    cardNumInput.value = digits.replace(/(\d{4})(?=\d)/g, '$1 ');
+  });
+  const cardExpInput = $<HTMLInputElement>('#card-exp');
+  cardExpInput?.addEventListener('input', () => {
+    const digits = cardExpInput.value.replace(/\D/g, '').slice(0, 4);
+    cardExpInput.value = digits.length > 2 ? `${digits.slice(0, 2)}/${digits.slice(2)}` : digits;
+  });
+
+  $('#checkout-step-2')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    lastOrderNumber = `DYNO-${Math.floor(1000 + Math.random() * 9000)}`;
+    checkoutStep = 3;
+    cart = [];
+    pdpAddedToCart = false;
+    updateCartBadge();
+    updatePdpStickyFooter();
+    renderCartContent(true);
+  });
+
+  $('#btn-confirm-home')?.addEventListener('click', goToHomeTop);
 }
 
 function openSizeGuideModal() {
@@ -1364,20 +1753,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   $('#nav-logo')?.addEventListener('click', (e) => {
     e.preventDefault();
-    closeModal();
-    const wasOnProduct = Boolean(currentProduct);
-    if (wasOnProduct) {
-      closeProductView(true, false);
-    }
-    if (window.location.hash || window.location.search) {
-      window.history.replaceState({}, '', window.location.pathname);
-    }
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    window.scrollTo({
-      top: 0,
-      behavior: (wasOnProduct || reducedMotion ? 'instant' : 'smooth') as ScrollBehavior,
-    });
-    updateNavbarTheme();
+    goToHomeTop();
   });
   $('#btn-open-cart')?.addEventListener('click', () => openCartOverlay(false));
   $('#btn-open-mobile-menu')?.addEventListener('click', openMobileMenuSheet);
