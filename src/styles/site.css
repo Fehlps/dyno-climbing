@@ -7,18 +7,16 @@ html {
   scrollbar-color: #52525b #18181b;
 }
 
-/* Trava magnética de scroll (Scroll Snap) entre as quebras no desktop para não pular seções no parallax */
+/* Trava suave apenas entre as duas dobras full-screen (#hero e #colecoes);
+   #mais-vendidos e #sobre ficam 100% livres para controle fino de scroll */
 @media (min-width: 1024px) {
   html {
     scroll-snap-type: y proximity;
   }
 
   #hero,
-  #colecoes,
-  #mais-vendidos,
-  #sobre {
+  #colecoes {
     scroll-snap-align: start;
-    scroll-snap-stop: always;
   }
 }
 
